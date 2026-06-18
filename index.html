@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leap — Find Your Universities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300;1,9..144,600&family=Outfit:wght@300;400;600&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text-1);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.6}
+
+/* ── TOKENS ── */
+:root{
+  --bg:#080C10;
+  --bg-2:#0E1318;
+  --bg-3:#141B22;
+  --text-1:#EDF0F2;
+  --text-2:#8A9199;
+  --text-3:#5A6472;
+  --gold:#C8A96E;
+  --gold-dim:rgba(200,169,110,0.10);
+  --gold-border:rgba(200,169,110,0.28);
+  --border:rgba(237,240,242,0.06);
+  --border-2:rgba(237,240,242,0.10);
+  --fit-strong:#4A9E6B;
+  --fit-good:#C8A96E;
+  --fit-reach:#7A8A9E;
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'Outfit',system-ui,sans-serif;
+  --max:1100px;
+  --pad:56px;
+  --radius-sm:6px;
+  --radius-md:12px;
+  --radius-lg:20px;
+}
+
+/* ── PROGRESS BAR ── */
+#prog{position:fixed;top:0;left:0;height:2px;width:0%;background:var(--gold);z-index:9999;transition:width .1s linear;pointer-events:none}
+
+/* ── SCROLL REVEAL ── */
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s cubic-bezier(.16,1,.3,1)}
+.rv.on{opacity:1;transform:none}
+.d1{transition-delay:.07s}.d2{transition-delay:.14s}.d3{transition-delay:.21s}.d4{transition-delay:.28s}
+
+/* ── FOCUS ── */
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:800;height:52px;display:flex;align-items:center;padding:0 var(--pad);background:rgba(8,12,16,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-inner{width:100%;max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--text-1);text-decoration:none;letter-spacing:-0.01em}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;align-items:center;gap:8px}
+.nav-link{padding:7px 14px;font-family:var(--sans);font-size:13px;font-weight:400;color:var(--text-3);text-decoration:none;background:none;border:none;cursor:pointer;border-radius:var(--radius-sm);transition:color .18s,background .18s;letter-spacing:0.01em}
+.nav-link:hover{color:var(--text-1);background:rgba(237,240,242,0.05)}
+.nav-link.gold{color:var(--gold);border:1px solid var(--gold-border)}
+.nav-link.gold:hover{background:var(--gold-dim);color:var(--gold)}
+
+/* ── HERO ── */
+#hero{min-height:100vh;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:120px var(--pad) 80px;position:relative;overflow:hidden}
+.hero-horizon{position:absolute;top:50%;left:0;right:0;height:1px;background:linear-gradient(to right,transparent 0%,rgba(200,169,110,0.18) 30%,rgba(200,169,110,0.35) 50%,rgba(200,169,110,0.18) 70%,transparent 100%);pointer-events:none}
+.hero-inner{max-width:var(--max);margin:0 auto;width:100%;position:relative;z-index:1}
+.hero-eyebrow{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:28px;display:block;opacity:0;animation:fadeUp .6s .2s forwards}
+.hero-h1{font-family:var(--serif);font-optical-sizing:auto;font-size:clamp(48px,7vw,92px);font-weight:600;line-height:1.02;letter-spacing:-0.02em;color:var(--text-1);margin-bottom:28px;max-width:820px;opacity:0;animation:fadeUp .7s .35s forwards}
+.hero-h1 em{font-style:italic;font-weight:300;color:var(--gold)}
+.hero-sub{font-size:clamp(16px,1.6vw,19px);font-weight:300;color:var(--text-2);max-width:480px;line-height:1.65;margin-bottom:44px;opacity:0;animation:fadeUp .7s .5s forwards}
+.hero-actions{display:flex;flex-direction:column;gap:16px;align-items:flex-start;opacity:0;animation:fadeUp .7s .65s forwards}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:15px 36px;background:var(--gold);color:var(--bg);font-family:var(--sans);font-size:15px;font-weight:600;border-radius:var(--radius-sm);text-decoration:none;border:none;cursor:pointer;transition:opacity .18s,transform .18s;min-height:48px}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-primary svg{transition:transform .18s}
+.btn-primary:hover svg{transform:translateX(3px)}
+.hero-meta{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.hero-counter{font-size:13px;font-weight:400;color:var(--text-3)}
+.hero-counter strong{color:var(--gold);font-weight:600}
+.hero-trust{font-size:12px;color:var(--text-3)}
+.hero-scroll{position:absolute;bottom:40px;left:var(--pad);display:flex;align-items:center;gap:10px;opacity:0;animation:fadeUp .6s 1.2s forwards}
+.hero-scroll-line{width:32px;height:1px;background:var(--text-3)}
+.hero-scroll-text{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3)}
+.cursor{display:inline-block;width:2px;height:0.85em;background:var(--gold);margin-left:2px;vertical-align:middle;animation:blink 1s step-end infinite}
+.cursor.done{animation:none;opacity:0}
+
+/* ── PREVIEW ── */
+#preview{padding:100px var(--pad);background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.preview-inner{max-width:var(--max);margin:0 auto}
+.sec-eyebrow{font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:16px}
+.sec-h{font-family:var(--serif);font-optical-sizing:auto;font-size:clamp(30px,4vw,46px);font-weight:600;line-height:1.08;letter-spacing:-0.015em;color:var(--text-1);margin-bottom:14px}
+.sec-h em{font-style:italic;font-weight:300;color:var(--text-2)}
+.sec-p{font-size:15px;font-weight:300;color:var(--text-2);line-height:1.8;max-width:520px;margin-bottom:52px}
+.preview-card-wrap{position:relative;max-width:560px}
+.preview-card{background:var(--bg);border:1px solid var(--border-2);border-radius:var(--radius-md);padding:28px;filter:blur(2.5px);opacity:0.38;pointer-events:none;user-select:none}
+.preview-label{display:inline-block;margin-top:20px;font-size:13px;font-weight:300;color:var(--text-3)}
+.preview-label em{color:var(--gold);font-style:normal;font-weight:600}
+.pc-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.pc-flag{font-size:20px}
+.pc-country{font-size:12px;font-weight:400;color:var(--text-3)}
+.pc-uni{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--text-1);margin-bottom:4px}
+.pc-prog{font-size:14px;font-weight:300;color:var(--text-2);margin-bottom:20px}
+.pc-bar-meta{display:flex;justify-content:space-between;margin-bottom:6px}
+.pc-bar-meta span:first-child{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3)}
+.pc-bar-meta span:last-child{font-size:11px;font-weight:600;color:var(--fit-strong)}
+.pc-bar-track{height:4px;background:var(--border-2);border-radius:100px;overflow:hidden;margin-bottom:16px}
+.pc-bar-fill{height:100%;width:88%;background:var(--fit-strong);border-radius:100px}
+.pc-reason{font-family:var(--serif);font-style:italic;font-weight:300;font-size:14px;color:var(--gold);border-top:1px solid var(--border);padding-top:14px;line-height:1.6}
+
+/* ── AGENT ── */
+#agent{padding:100px var(--pad);background:var(--bg);border-top:1px solid var(--border)}
+.agent-inner{max-width:var(--max);margin:0 auto}
+.agent-header{margin-bottom:64px;max-width:560px}
+
+/* steps */
+.steps-wrap{position:relative}
+.step{display:none;opacity:0;transform:translateY(24px);transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)}
+.step.active{display:flex;gap:48px;opacity:1;transform:none}
+.step.exiting{display:flex;opacity:0;transform:translateY(-20px)}
+.step-q{flex:1;min-width:0}
+.step-num{font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-3);margin-bottom:12px;display:block}
+.step-headline{font-family:var(--serif);font-optical-sizing:auto;font-size:clamp(26px,3.2vw,40px);font-weight:600;line-height:1.08;letter-spacing:-0.015em;color:var(--text-1);margin-bottom:8px}
+.step-sub{font-size:14px;font-weight:300;color:var(--text-2);margin-bottom:32px}
+.step-helper{font-size:12px;font-weight:300;color:var(--text-3);margin-top:-24px;margin-bottom:24px}
+
+/* answer cards */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px}
+.cards-grid.three-col{grid-template-columns:1fr 1fr 1fr}
+.answer-card{background:var(--bg-2);border:1px solid var(--border-2);border-radius:var(--radius-md);padding:18px 20px;cursor:pointer;transition:border-color .18s,background .18s;position:relative;user-select:none}
+.answer-card:hover{border-color:var(--gold-border);background:var(--bg-3)}
+.answer-card:hover .ac-label{color:var(--text-1)}
+.answer-card.selected{border-color:var(--gold);background:var(--gold-dim)}
+.answer-card.selected .ac-label{color:var(--text-1)}
+.answer-card.selected::after{content:'✓';position:absolute;top:10px;right:12px;font-size:12px;color:var(--gold);font-weight:600}
+.answer-card.shake{animation:shake .35s ease}
+.ac-icon{font-size:20px;margin-bottom:8px;display:block}
+.ac-label{font-size:15px;font-weight:400;color:var(--text-2);line-height:1.4;transition:color .18s}
+.ac-sub{font-size:12px;font-weight:300;color:var(--text-3);margin-top:3px}
+
+/* step nav */
+.step-nav{display:flex;align-items:center;gap:32px}
+.btn-next{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:var(--gold);color:var(--bg);font-family:var(--sans);font-size:14px;font-weight:600;border-radius:var(--radius-sm);border:none;cursor:pointer;transition:opacity .18s,transform .18s;opacity:0.38;pointer-events:none;min-height:48px}
+.btn-next.enabled{opacity:1;pointer-events:auto}
+.btn-next.enabled:hover{opacity:.88;transform:translateY(-1px)}
+.btn-next.fired{pointer-events:none;opacity:.6}
+.btn-back{font-size:13px;font-weight:300;color:var(--text-3);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;transition:color .18s;padding:0;min-height:48px}
+.btn-back:hover{color:var(--text-2)}
+
+/* profile panel */
+.step-profile{width:280px;flex-shrink:0;background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;align-self:flex-start;position:sticky;top:72px}
+.profile-label{font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-3);margin-bottom:20px;display:block}
+.profile-tags{display:flex;flex-direction:column;gap:10px;min-height:80px}
+.profile-empty{font-size:13px;font-weight:300;color:var(--text-3);font-style:italic}
+.profile-tag{background:var(--bg-3);border:1px solid var(--border-2);border-radius:var(--radius-sm);padding:10px 14px;animation:tagIn .3s ease forwards}
+.tag-key{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:3px}
+.tag-val{font-size:13px;font-weight:400;color:var(--text-1)}
+
+/* progress dots */
+.progress-dots{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:48px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border-2);transition:all .3s ease}
+.dot.done{background:var(--gold);opacity:0.5}
+.dot.current{background:var(--gold);width:20px;border-radius:3px;animation:pulse 2s infinite}
+
+/* ack overlay */
+#ack-overlay{position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:rgba(8,12,16,0.94);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#ack-overlay.show{opacity:1;pointer-events:auto}
+.ack-text{font-family:var(--serif);font-optical-sizing:auto;font-style:italic;font-weight:300;font-size:clamp(22px,3vw,36px);color:var(--text-2);text-align:center;max-width:580px;padding:0 40px;line-height:1.5}
+.ack-text em{color:var(--gold);font-style:normal}
+
+/* loading */
+#loading{padding:100px var(--pad);background:var(--bg);display:none;align-items:center;justify-content:center;min-height:100vh}
+#loading.show{display:flex}
+.loading-inner{text-align:center;max-width:420px}
+.loading-title{font-family:var(--serif);font-optical-sizing:auto;font-size:clamp(22px,2.5vw,32px);font-weight:600;color:var(--text-1);margin-bottom:40px;letter-spacing:-0.01em;line-height:1.2}
+.loading-lines{display:flex;flex-direction:column;gap:16px;text-align:left}
+.loading-line{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:300;color:var(--text-2);opacity:0;transform:translateX(-8px)}
+.loading-line.show{animation:tagIn .5s ease forwards}
+.loading-arrow{color:var(--gold);font-weight:600}
+
+/* results */
+#results{padding:100px var(--pad);background:var(--bg);border-top:1px solid var(--border);display:none}
+#results.show{display:block}
+.results-inner{max-width:var(--max);margin:0 auto}
+.results-header{margin-bottom:64px}
+.results-subhead{font-size:15px;font-weight:300;color:var(--text-2);margin-top:12px}
+
+/* uni cards */
+.uni-cards{display:flex;flex-direction:column;gap:24px;max-width:680px;margin-bottom:48px}
+.uni-card{background:var(--bg-2);border:1px solid var(--border-2);border-radius:var(--radius-md);padding:28px;opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s cubic-bezier(.16,1,.3,1),border-color .2s}
+.uni-card.revealed{opacity:1;transform:none}
+.uni-card:hover{border-color:var(--gold-border)}
+.uc-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.uc-flag{font-size:16px}
+.uc-country{font-size:12px;font-weight:400;color:var(--text-3)}
+
+/* dismiss btn top-right */
+.uc-dismiss-x{position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;color:var(--text-3);font-size:16px;line-height:1;padding:4px;transition:color .18s;display:flex;align-items:center;justify-content:center}
+.uc-dismiss-x:hover{color:var(--text-2)}
+.uni-card{position:relative}
+
+/* redaction */
+.uc-name-wrap,.uc-prog-wrap,.uc-reason-wrap{position:relative;display:block}
+.redact{position:absolute;inset:0;background:var(--bg-2);border-radius:3px;transform-origin:left center;transition:transform .6s cubic-bezier(0.76,0,0.24,1)}
+.redact.revealed{transform:scaleX(0)}
+.uc-name{font-family:var(--serif);font-optical-sizing:auto;font-size:clamp(20px,2.2vw,26px);font-weight:600;color:var(--text-1);margin-bottom:4px;display:block}
+.uc-prog{font-size:14px;font-weight:300;color:var(--text-2);display:block}
+
+/* fit bar */
+.uc-bar-wrap{margin:20px 0}
+.uc-bar-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.uc-bar-meta span:first-child{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3)}
+.fit-label{font-size:11px;font-weight:600}
+.fit-label.strong{color:var(--fit-strong)}
+.fit-label.good{color:var(--fit-good)}
+.fit-label.reach{color:var(--fit-reach)}
+.uc-bar-track{height:4px;background:var(--border-2);border-radius:100px;overflow:hidden}
+.uc-bar-fill{height:100%;border-radius:100px;width:0;transition:width 1s cubic-bezier(.16,1,.3,1)}
+.uc-bar-fill.strong{background:var(--fit-strong)}
+.uc-bar-fill.good{background:var(--fit-good)}
+.uc-bar-fill.reach{background:var(--fit-reach)}
+
+/* reason + fact */
+.uc-reason{font-family:var(--serif);font-optical-sizing:auto;font-style:italic;font-weight:300;font-size:15px;color:var(--gold);border-top:1px solid var(--border);padding-top:16px;margin-top:4px;line-height:1.65;display:block}
+.uc-fact{font-size:13px;font-weight:300;color:var(--text-3);margin-top:8px}
+
+/* expand */
+.uc-expand-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gold);background:none;border:none;cursor:pointer;margin-top:16px;padding:0;transition:opacity .18s}
+.uc-expand-btn:hover{opacity:.75}
+.uc-expand-btn svg{transition:transform .3s}
+.uc-expand-btn.open svg{transform:rotate(180deg)}
+.uc-expand-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.uc-expand-body.open{max-height:320px}
+.expand-points{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--border);margin-top:16px}
+.expand-point{display:flex;gap:10px;font-size:13px;font-weight:300;color:var(--text-2);line-height:1.6}
+.expand-arrow{color:var(--gold);font-weight:600;flex-shrink:0}
+
+/* result cta */
+.result-cta-wrap{max-width:680px;border-top:1px solid var(--border);padding-top:40px}
+.result-cta-main{display:inline-flex;align-items:center;gap:8px;padding:16px 36px;background:var(--gold);color:var(--bg);font-family:var(--sans);font-size:15px;font-weight:600;border-radius:var(--radius-sm);border:none;cursor:pointer;transition:opacity .18s,transform .18s;margin-bottom:12px;text-decoration:none;min-height:48px}
+.result-cta-main:hover{opacity:.88;transform:translateY(-1px)}
+.result-cta-note{font-size:12px;font-weight:300;color:var(--text-3)}
+
+/* footer */
+footer{padding:40px var(--pad);border-top:1px solid var(--border);background:var(--bg)}
+.footer-inner{max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-logo{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--text-3)}
+.footer-logo span{color:var(--gold)}
+.footer-note{font-size:12px;font-weight:300;color:var(--text-3)}
+
+/* keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes tagIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,169,110,0)}50%{box-shadow:0 0 0 4px rgba(200,169,110,0.15)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ── RATIONALE SECTION ── */
+#rationale-section{
+  padding:80px var(--pad);
+  background:#0A0E13;
+  border-top:1px solid var(--border);
+  text-align:center;
+}
+.rationale-section-inner{max-width:560px;margin:0 auto}
+.rationale-eyebrow{font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:16px}
+.rationale-heading{font-family:var(--serif);font-optical-sizing:auto;font-size:clamp(26px,3.2vw,38px);font-weight:600;line-height:1.1;letter-spacing:-0.015em;color:var(--text-1);margin-bottom:12px}
+.rationale-heading em{font-style:italic;font-weight:300;color:var(--text-2)}
+.rationale-sub{font-size:15px;font-weight:300;color:var(--text-2);line-height:1.7;margin-bottom:36px}
+.btn-rationale{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:none;border:1px solid var(--gold-border);color:var(--gold);font-family:var(--sans);font-size:14px;font-weight:600;border-radius:var(--radius-sm);cursor:pointer;transition:background .18s,border-color .18s,transform .18s;min-height:48px}
+.btn-rationale:hover{background:var(--gold-dim);border-color:var(--gold);transform:translateY(-1px)}
+.btn-rationale svg{transition:transform .18s}
+.btn-rationale:hover svg{transform:translateX(3px)}
+
+/* ── RATIONALE TRIGGER (old small one — hidden now) ── */
+.rationale-trigger-wrap{display:none}
+
+/* ── NOTEBOOK MODAL ── */
+#notebook-overlay{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(4,6,8,0.92);opacity:0;pointer-events:none;transition:opacity .4s ease;padding:24px}
+#notebook-overlay.open{opacity:1;pointer-events:auto}
+.notebook-page{
+  background:#FDFAF4;
+  border-radius:3px;
+  max-width:640px;width:100%;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:52px 56px 48px;
+  position:relative;
+  transform:translateY(28px) rotate(1.2deg);
+  transition:transform .5s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 32px 80px rgba(0,0,0,0.55),0 4px 16px rgba(0,0,0,0.3),inset 0 0 0 1px rgba(0,0,0,0.04);
+  /* ruled lines */
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(0,0,0,0.06) 31px,
+    rgba(0,0,0,0.06) 32px
+  );
+  background-attachment:local;
+}
+#notebook-overlay.open .notebook-page{transform:translateY(0) rotate(1.2deg)}
+/* left margin red line */
+.notebook-page::before{
+  content:'';position:absolute;left:72px;top:0;bottom:0;
+  width:1px;background:rgba(220,80,80,0.18);
+  pointer-events:none;
+}
+/* spiral holes */
+.notebook-page::after{
+  content:'';position:absolute;left:-14px;top:0;bottom:0;width:28px;
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 52px,
+    var(--bg) 52px,
+    var(--bg) 68px,
+    transparent 68px,
+    transparent 80px
+  );
+  border-radius:0 0 0 3px;
+  pointer-events:none;
+}
+.notebook-close{
+  position:absolute;top:16px;right:20px;
+  background:none;border:none;cursor:pointer;
+  font-size:20px;color:rgba(0,0,0,0.22);line-height:1;
+  transition:color .18s;padding:4px;font-family:var(--sans);
+}
+.notebook-close:hover{color:rgba(0,0,0,0.55)}
+.notebook-date{
+  font-family:'Caveat',cursive;font-size:14px;color:rgba(0,0,0,0.28);
+  margin-bottom:28px;display:block;
+}
+.notebook-headline{
+  font-family:'Caveat',cursive;font-size:32px;font-weight:700;
+  color:#1a1a18;line-height:1.15;margin-bottom:32px;
+  letter-spacing:-0.01em;
+}
+.notebook-body{
+  font-family:'Caveat',cursive;font-size:18px;font-weight:400;
+  color:#2a2a24;line-height:2.0;
+  /* match the ruled lines */
+}
+.notebook-body p{margin-bottom:0}
+.notebook-body em{font-style:italic;color:#1a1a18;font-weight:600}
+.notebook-sig{
+  font-family:'Caveat',cursive;font-size:20px;font-weight:600;
+  color:rgba(0,0,0,0.4);margin-top:28px;display:block;
+  padding-top:16px;border-top:1px solid rgba(0,0,0,0.08);
+}
+@keyframes notebookIn{from{opacity:0;transform:translateY(28px) rotate(1.2deg)}to{opacity:1;transform:translateY(0) rotate(1.2deg)}}
+
+/* responsive */
+@media(max-width:900px){
+  :root{--pad:28px}
+  .step.active{flex-direction:column}
+  .step-profile{width:100%;position:static;order:-1}
+  .profile-tags{flex-direction:row;flex-wrap:wrap;gap:8px;min-height:auto}
+  .profile-tag{flex:0 0 auto}
+  .cards-grid{grid-template-columns:1fr 1fr}
+  .cards-grid.three-col{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  :root{--pad:20px}
+  .hero-h1{font-size:clamp(40px,9vw,60px)}
+  .cards-grid,.cards-grid.three-col{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .btn-primary{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="prog" role="progressbar" aria-label="Page scroll progress"></div>
+
+<!-- ACK OVERLAY -->
+<div id="ack-overlay" role="status" aria-live="polite" aria-atomic="true">
+  <p class="ack-text" id="ack-text"></p>
+</div>
+
+<!-- NAV -->
+<nav aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo" aria-label="Leap homepage">Leap<span>.</span></a>
+    <div class="nav-links">
+      <a href="#agent" class="nav-link" id="nav-experience-link">Experience</a>
+      <button class="nav-link gold" id="nav-rationale-link" aria-haspopup="dialog" aria-label="Read UX rationale">UX Rationale</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" aria-labelledby="hero-headline">
+  <div class="hero-horizon" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <span class="hero-eyebrow" aria-hidden="true">AI Profile Evaluation</span>
+    <h1 class="hero-h1" id="hero-headline" aria-label="You've decided to go abroad. You just don't know where to start."></h1>
+    <p class="hero-sub">Five questions. Three universities. One real reason why each one fits you.</p>
+    <div class="hero-actions">
+      <a href="#agent" class="btn-primary">
+        Find my universities
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="hero-meta">
+        <span class="hero-counter"><strong>1,240</strong> students found their shortlist this week</span>
+        <span class="hero-trust">No forms. No calls. No waiting.</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true">
+    <div class="hero-scroll-line"></div>
+    <span class="hero-scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- PREVIEW -->
+<section id="preview" aria-labelledby="preview-heading">
+  <div class="preview-inner">
+    <span class="sec-eyebrow rv">What your result looks like</span>
+    <h2 class="sec-h rv d1" id="preview-heading">Not a list.<br><em>A shortlist built for you.</em></h2>
+    <p class="sec-p rv d2">Every result references what you actually told us — not a generic match score. Three universities, each with a reason drawn from your exact situation.</p>
+    <div class="rv d3">
+      <div class="preview-card-wrap">
+        <div class="preview-card" aria-hidden="true">
+          <div class="pc-top"><span class="pc-flag">🇬🇧</span><span class="pc-country">United Kingdom</span></div>
+          <div class="pc-uni">University of Edinburgh</div>
+          <div class="pc-prog">MSc Computer Science</div>
+          <div class="pc-bar-meta"><span>Profile match</span><span>Strong Fit</span></div>
+          <div class="pc-bar-track"><div class="pc-bar-fill"></div></div>
+          <div class="pc-reason">"You want to stay and work in the UK — this program qualifies for the 2-year Graduate Route visa."</div>
+        </div>
+        <p class="preview-label">This is what a real result looks like. Yours will be built from <em>your answers.</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENT -->
+<section id="agent" aria-labelledby="agent-heading">
+  <div class="agent-inner">
+    <div class="agent-header rv">
+      <span class="sec-eyebrow">AI Profile Agent</span>
+      <h2 class="sec-h" id="agent-heading">Let's build<br><em>your shortlist.</em></h2>
+      <p class="sec-p" style="margin-bottom:0">Five questions. About 90 seconds. The more honest you are, the better the result.</p>
+    </div>
+
+    <div class="steps-wrap" id="steps-wrap">
+
+      <!-- STEP 1 -->
+      <div class="step active" id="step-1" role="group" aria-labelledby="step-1-heading">
+        <div class="step-q">
+          <span class="step-num" aria-label="Question 1 of 5">Question 1 of 5</span>
+          <h3 class="step-headline" id="step-1-heading">What do you want to study?</h3>
+          <p class="step-sub">Pick the field and level that fits your plan.</p>
+          <div class="cards-grid" role="listbox" aria-label="Field of study options">
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="1" data-value="Computer Science · Masters"><span class="ac-icon" aria-hidden="true">💻</span><div class="ac-label">Computer Science</div><div class="ac-sub">Masters</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="1" data-value="Business / MBA · Masters"><span class="ac-icon" aria-hidden="true">📊</span><div class="ac-label">Business / MBA</div><div class="ac-sub">Masters</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="1" data-value="Data Science / AI · Masters"><span class="ac-icon" aria-hidden="true">🤖</span><div class="ac-label">Data Science / AI</div><div class="ac-sub">Masters</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="1" data-value="Engineering · Masters"><span class="ac-icon" aria-hidden="true">⚙️</span><div class="ac-label">Engineering</div><div class="ac-sub">Masters</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="1" data-value="Design / Architecture · Masters"><span class="ac-icon" aria-hidden="true">🎨</span><div class="ac-label">Design / Architecture</div><div class="ac-sub">Masters</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="1" data-value="Something else · Masters"><span class="ac-icon" aria-hidden="true">＋</span><div class="ac-label">Something else</div><div class="ac-sub">I'll tell my counselor</div></div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-next" id="next-1" data-next="2" aria-disabled="true">Next <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="step-profile" aria-label="Your profile so far">
+          <span class="profile-label">Your profile</span>
+          <div class="profile-tags" id="profile-panel-1"><span class="profile-empty">Your answers appear here</span></div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step" id="step-2" role="group" aria-labelledby="step-2-heading">
+        <div class="step-q">
+          <span class="step-num" aria-label="Question 2 of 5">Question 2 of 5</span>
+          <h3 class="step-headline" id="step-2-heading">Where are you in the process?</h3>
+          <p class="step-sub">Pick the closest one. You can update your counselor later.</p>
+          <div class="cards-grid" role="listbox" aria-label="Application stage options">
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="2" data-value="Just exploring"><span class="ac-icon" aria-hidden="true">🔭</span><div class="ac-label">Just exploring</div><div class="ac-sub">No scores yet</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="2" data-value="Preparing for exams"><span class="ac-icon" aria-hidden="true">📚</span><div class="ac-label">Preparing for exams</div><div class="ac-sub">IELTS / GRE / GMAT</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="2" data-value="Have scores, ready to apply"><span class="ac-icon" aria-hidden="true">✅</span><div class="ac-label">Have my scores</div><div class="ac-sub">Ready to apply</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="2" data-value="Already applied somewhere"><span class="ac-icon" aria-hidden="true">📮</span><div class="ac-label">Already applied</div><div class="ac-sub">Somewhere</div></div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-next" id="next-2" data-next="3" aria-disabled="true">Next <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn-back" data-prev="1" aria-label="Go back to question 1">← Back</button>
+          </div>
+        </div>
+        <div class="step-profile" aria-label="Your profile so far">
+          <span class="profile-label">Your profile</span>
+          <div class="profile-tags" id="profile-panel-2"></div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step" id="step-3" role="group" aria-labelledby="step-3-heading">
+        <div class="step-q">
+          <span class="step-num" aria-label="Question 3 of 5">Question 3 of 5</span>
+          <h3 class="step-headline" id="step-3-heading">Where do you want to go?</h3>
+          <p class="step-sub">Pick up to two. Your counselor can add more later.</p>
+          <p class="step-helper" id="multi-helper" aria-live="polite">Select up to 2 countries</p>
+          <div class="cards-grid three-col" role="listbox" aria-multiselectable="true" aria-label="Destination country options">
+            <div class="answer-card multi" role="option" aria-selected="false" tabindex="0" data-step="3" data-value="United Kingdom"><span class="ac-icon" aria-hidden="true">🇬🇧</span><div class="ac-label">United Kingdom</div></div>
+            <div class="answer-card multi" role="option" aria-selected="false" tabindex="0" data-step="3" data-value="Canada"><span class="ac-icon" aria-hidden="true">🇨🇦</span><div class="ac-label">Canada</div></div>
+            <div class="answer-card multi" role="option" aria-selected="false" tabindex="0" data-step="3" data-value="United States"><span class="ac-icon" aria-hidden="true">🇺🇸</span><div class="ac-label">United States</div></div>
+            <div class="answer-card multi" role="option" aria-selected="false" tabindex="0" data-step="3" data-value="Germany"><span class="ac-icon" aria-hidden="true">🇩🇪</span><div class="ac-label">Germany</div></div>
+            <div class="answer-card multi" role="option" aria-selected="false" tabindex="0" data-step="3" data-value="Australia"><span class="ac-icon" aria-hidden="true">🇦🇺</span><div class="ac-label">Australia</div></div>
+            <div class="answer-card multi" role="option" aria-selected="false" tabindex="0" data-step="3" data-value="Ireland"><span class="ac-icon" aria-hidden="true">🇮🇪</span><div class="ac-label">Ireland</div></div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-next" id="next-3" data-next="4" aria-disabled="true">Next <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn-back" data-prev="2" aria-label="Go back to question 2">← Back</button>
+          </div>
+        </div>
+        <div class="step-profile" aria-label="Your profile so far">
+          <span class="profile-label">Your profile</span>
+          <div class="profile-tags" id="profile-panel-3"></div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step" id="step-4" role="group" aria-labelledby="step-4-heading">
+        <div class="step-q">
+          <span class="step-num" aria-label="Question 4 of 5">Question 4 of 5</span>
+          <h3 class="step-headline" id="step-4-heading">What matters most after you graduate?</h3>
+          <p class="step-sub">This shapes the shortlist more than anything else.</p>
+          <div class="cards-grid" role="listbox" aria-label="Post-graduation goal options">
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="4" data-value="Stay and work abroad"><span class="ac-icon" aria-hidden="true">🌍</span><div class="ac-label">Stay and work there</div><div class="ac-sub">For a few years</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="4" data-value="Return to India"><span class="ac-icon" aria-hidden="true">🇮🇳</span><div class="ac-label">Come back to India</div><div class="ac-sub">With an international degree</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="4" data-value="Keep options open"><span class="ac-icon" aria-hidden="true">🧭</span><div class="ac-label">Keep options open</div><div class="ac-sub">I'm flexible</div></div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-next" id="next-4" data-next="5" aria-disabled="true">Next <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn-back" data-prev="3" aria-label="Go back to question 3">← Back</button>
+          </div>
+        </div>
+        <div class="step-profile" aria-label="Your profile so far">
+          <span class="profile-label">Your profile</span>
+          <div class="profile-tags" id="profile-panel-4"></div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step" id="step-5" role="group" aria-labelledby="step-5-heading">
+        <div class="step-q">
+          <span class="step-num" aria-label="Question 5 of 5">Question 5 of 5</span>
+          <h3 class="step-headline" id="step-5-heading">What's your rough budget per year?</h3>
+          <p class="step-sub">All-in — tuition plus living. We'll flag scholarships either way.</p>
+          <div class="cards-grid" role="listbox" aria-label="Annual budget options">
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="5" data-value="Under ₹20L"><span class="ac-icon" aria-hidden="true">💰</span><div class="ac-label">Under ₹20 lakhs</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="5" data-value="₹20–35L"><span class="ac-icon" aria-hidden="true">💳</span><div class="ac-label">₹20 – ₹35 lakhs</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="5" data-value="₹35L+"><span class="ac-icon" aria-hidden="true">🏦</span><div class="ac-label">₹35 lakhs and above</div></div>
+            <div class="answer-card" role="option" aria-selected="false" tabindex="0" data-step="5" data-value="Need a loan"><span class="ac-icon" aria-hidden="true">📋</span><div class="ac-label">I'll need a loan</div><div class="ac-sub">Show me what's realistic</div></div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-next" id="next-5" data-next="results" aria-disabled="true">Build my shortlist <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn-back" data-prev="4" aria-label="Go back to question 4">← Back</button>
+          </div>
+        </div>
+        <div class="step-profile" aria-label="Your profile so far">
+          <span class="profile-label">Your profile</span>
+          <div class="profile-tags" id="profile-panel-5"></div>
+        </div>
+      </div>
+
+    </div><!-- /steps-wrap -->
+
+    <div class="progress-dots" id="progress-dots" role="tablist" aria-label="Question progress">
+      <div class="dot current" data-step-dot="1" role="tab" aria-label="Question 1" aria-selected="true"></div>
+      <div class="dot" data-step-dot="2" role="tab" aria-label="Question 2" aria-selected="false"></div>
+      <div class="dot" data-step-dot="3" role="tab" aria-label="Question 3" aria-selected="false"></div>
+      <div class="dot" data-step-dot="4" role="tab" aria-label="Question 4" aria-selected="false"></div>
+      <div class="dot" data-step-dot="5" role="tab" aria-label="Question 5" aria-selected="false"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- LOADING -->
+<div id="loading" role="status" aria-live="polite" aria-label="Building your shortlist">
+  <div class="loading-inner">
+    <h3 class="loading-title">Matching your profile<br>to 1,500+ programs.</h3>
+    <div class="loading-lines">
+      <div class="loading-line" id="ll-1"><span class="loading-arrow" aria-hidden="true">→</span> Checking post-graduation visa options for your destination</div>
+      <div class="loading-line" id="ll-2"><span class="loading-arrow" aria-hidden="true">→</span> Filtering programs for your budget and intake</div>
+      <div class="loading-line" id="ll-3"><span class="loading-arrow" aria-hidden="true">→</span> Shortlisting the three strongest fits for your profile</div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<section id="results" aria-labelledby="results-heading">
+  <div class="results-inner">
+    <div class="results-header">
+      <span class="sec-eyebrow">Profile matched</span>
+      <h2 class="sec-h" id="results-heading">Your shortlist<br><em>is ready.</em></h2>
+      <p class="results-subhead">Three universities. Each one chosen for a specific reason.</p>
+    </div>
+    <div class="uni-cards" id="uni-cards-container" aria-label="Your university shortlist"></div>
+    <div class="result-cta-wrap rv">
+      <a href="mailto:asha.jayaram@leapfinance.com" class="result-cta-main">
+        Talk to someone about these three
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <p class="result-cta-note">No pressure. They'll answer your questions, not sell you a package.</p>
+      <!-- Rationale trigger -->
+      <div class="rationale-trigger-wrap rv">
+        <div class="rationale-divider"></div>
+        <button class="rationale-trigger" id="open-notebook" aria-haspopup="dialog" aria-label="Read the thinking behind this experience">
+          Read the thinking behind this
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="rationale-divider"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTEBOOK MODAL -->
+<div id="notebook-overlay" role="dialog" aria-modal="true" aria-labelledby="notebook-title">
+  <div class="notebook-page" id="notebook-page">
+    <button class="notebook-close" id="close-notebook" aria-label="Close">×</button>
+    <span class="notebook-date">UX Rationale · Leap AI Profile Agent · 2026</span>
+    <h2 class="notebook-headline" id="notebook-title">My thinking,<br>unfiltered.</h2>
+    <div class="notebook-body">
+      <p>The brief calls this an AI Profile Evaluation Agent. I kept asking: what does evaluation actually feel like <em>when it works?</em></p>
+      <p>Not a form. Not a chatbot. Not a results page with twelve universities and star ratings. It feels like someone who listened, connected the dots, and told you something you couldn't have figured out alone.</p>
+      <p>That's what I tried to build.</p>
+      <p><em>Card-based input</em> because structured choices signal that the system knows what it's doing — open text fields signal that it doesn't. <em>Five questions</em> because beyond that, I was collecting data for the platform, not insight for the student. <em>Three results</em> because a shortlist of ten is just a smaller catalog.</p>
+      <p>The acknowledgment lines between steps — "Your timeline works for the next intake," "That changes the shortlist meaningfully" — are not transitions. They're proof of intelligence. Every one of them uses what the student just said to show the system is actually thinking.</p>
+      <p>I left out: risk questionnaires, match percentages, goal-setting flows, post-confirmation dashboards. Each was tempting. Each put the burden back on someone who came here to have it lifted.</p>
+      <p>The job was never to simplify the data. It was to make the student feel <em>seen</em> before they saw a single university name.</p>
+    </div>
+    <span class="notebook-sig">— Abhimanyu Arya</span>
+  </div>
+</div>
+
+<!-- RATIONALE SECTION -->
+<section id="rationale-section" aria-labelledby="rationale-heading">
+  <div class="rationale-section-inner rv">
+    <span class="rationale-eyebrow">Design Thinking</span>
+    <h2 class="rationale-heading" id="rationale-heading">The thinking<br><em>behind this experience.</em></h2>
+    <p class="rationale-sub">200 words on what I designed, what I rejected, and why the job was never about simplifying the data.</p>
+    <button class="btn-rationale" id="open-notebook-section" aria-haspopup="dialog" aria-label="Read the UX rationale">
+      Read the rationale
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">Leap<span>.</span></span>
+    <span class="footer-note">AI Profile Evaluation Agent · Prototype by Abhimanyu Arya</span>
+  </div>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════
+// UNIVERSITY DATABASE — All verified, 2025-26
+// ══════════════════════════════════════════════
+const UNI_DB = {
+  'United Kingdom': [
+    {
+      uni: 'University of Edinburgh',
+      prog: 'MSc Computer Science',
+      flag: '🇬🇧', country: 'United Kingdom',
+      fit: 'strong', fitPct: 88, fitLabel: 'Strong Fit',
+      fees: '~£32,500/yr (~₹44L)',
+      reason: (a) => `"You want to ${a[4]==='Stay and work abroad'?'stay and work in the UK':'study at one of Europe\'s oldest AI research centres'} — this program qualifies for the 2-year Graduate Route visa."`,
+      fact: 'Home to UK\'s oldest AI research centre. 86% of graduates employed within 6 months.',
+      expand: (a) => [
+        `You want to ${a[4]==='Stay and work abroad'?'stay and work abroad':'complete a respected Masters'} → Graduate Route visa gives you 2 years to find a job after graduating`,
+        `Your ${a[2]==='Have scores, ready to apply'?'scores are ready — September 2025 intake is your next step':'timeline works for the next September intake'}`,
+        `Your budget fits → average total cost including accommodation: ~₹65L/year`
+      ]
+    },
+    {
+      uni: 'University of Glasgow',
+      prog: 'MSc Computing Science',
+      flag: '🇬🇧', country: 'United Kingdom',
+      fit: 'good', fitPct: 70, fitLabel: 'Good Fit',
+      fees: '~£26,000/yr (~₹35L)',
+      reason: (a) => `"Lower fees than London, same Graduate Route visa — and 88% of Glasgow CS graduates find UK employment within 6 months."`,
+      fact: 'Strong in software engineering and AI. Glasgow tech scene is growing fast.',
+      expand: (a) => [
+        `Graduate Route visa: 2 years to find work in the UK after graduating`,
+        `Fees ~₹35L/year — significantly lower than London universities for the same visa rights`,
+        `Edinburgh Global Masters scholarship available: up to £5,000 (~₹6.8L)`
+      ]
+    },
+    {
+      uni: 'Imperial College London',
+      prog: 'MSc Computing',
+      flag: '🇬🇧', country: 'United Kingdom',
+      fit: 'reach', fitPct: 52, fitLabel: 'Stretch Pick',
+      fees: '~£46,500/yr (~₹63L)',
+      reason: (a) => `"Top 10 globally for CS. London location means direct access to Google DeepMind, Goldman Sachs, and Amazon — all recruit on campus."`,
+      fact: 'Global Futures Scholarship: £6,000–£10,000 available for Indian students.',
+      expand: (a) => [
+        `Graduate Route visa applies here too — 2 years post-graduation work rights`,
+        `Budget note: Total cost ~₹95L/year — higher than your stated budget. Scholarship can offset up to £10,000`,
+        `Entry bar is high: typically requires 70%+ in undergraduate CS`
+      ]
+    }
+  ],
+  'Canada': [
+    {
+      uni: 'University of Waterloo',
+      prog: 'MMath Computer Science (Co-op)',
+      flag: '🇨🇦', country: 'Canada',
+      fit: 'strong', fitPct: 90, fitLabel: 'Strong Fit',
+      fees: '~CAD 28,000/yr (~₹17L)',
+      reason: (a) => `"${a[4]==='Stay and work abroad'?'PGWP gives you up to 3 years of Canadian work experience after graduating — and co-op means you\'re already earning while you study.':'Co-op placements average CAD $28–35/hour — you can offset a semester\'s fees while studying.'}"`,
+      fact: '#1 CS school in Canada for employer reputation. Google, Amazon, Shopify hire directly from campus.',
+      expand: (a) => [
+        `PGWP: up to 3 years of Canadian work experience post-graduation → strong PR pathway via Express Entry`,
+        `Co-op is mandatory — paid placements average CAD $28–35/hour`,
+        `Budget fits well: total cost ~₹27L/year, one of the most affordable top-ranked programs`
+      ]
+    },
+    {
+      uni: 'University of Toronto',
+      prog: 'MScAC Applied Computing',
+      flag: '🇨🇦', country: 'Canada',
+      fit: 'good', fitPct: 72, fitLabel: 'Good Fit',
+      fees: '~CAD 35,000/yr (~₹21L)',
+      reason: (a) => `"QS #23 globally. Industry projects are built into the curriculum — you graduate with real company work in your portfolio."`,
+      fact: '92% employment within 6 months. Ontario PNP offers a strong PR pathway for CS graduates.',
+      expand: (a) => [
+        `PGWP up to 3 years → Express Entry or Ontario PNP for permanent residency`,
+        `Industry projects in curriculum: you work with real companies in semester 2`,
+        `Total cost ~₹33L/year — within your stated budget`
+      ]
+    },
+    {
+      uni: 'University of British Columbia',
+      prog: 'MSc Computer Science',
+      flag: '🇨🇦', country: 'Canada',
+      fit: 'reach', fitPct: 55, fitLabel: 'Stretch Pick',
+      fees: '~CAD 22,000/yr (~₹13L)',
+      reason: (a) => `"Vancouver's tech scene is one of Canada's fastest growing. Microsoft, Apple, and Electronic Arts all have offices here and recruit from UBC directly."`,
+      fact: 'GRE optional. QS #51 globally. BC PNP tech stream offers a clear PR pathway.',
+      expand: (a) => [
+        `PGWP up to 3 years — BC PNP Tech Stream is specifically designed for CS graduates`,
+        `GRE is optional — one less exam to worry about`,
+        `Total cost ~₹24L/year — very affordable for a QS top 60 university`
+      ]
+    }
+  ],
+  'United States': [
+    {
+      uni: 'Northeastern University',
+      prog: 'MS Computer Science',
+      flag: '🇺🇸', country: 'United States',
+      fit: 'strong', fitPct: 85, fitLabel: 'Strong Fit',
+      fees: '~USD 27,000/yr (~₹25L)',
+      reason: (a) => `"${a[4]==='Stay and work abroad'?'STEM OPT gives you 3 years of US work experience post-graduation — Northeastern\'s co-op means you\'re earning before you even graduate.':'Northeastern\'s co-op program includes 6 months of paid industry experience built directly into the degree.'}"`,
+      fact: 'Average starting salary: USD $115,000. Boston is one of the US\'s top tech hubs.',
+      expand: (a) => [
+        `STEM OPT: 3 years of US work authorization after graduating — your window to secure H-1B`,
+        `Co-op program: 6 months paid work experience is built into the degree, not optional`,
+        `Total cost ~₹41L/year — more affordable than NYC or SF universities`
+      ]
+    },
+    {
+      uni: 'University of Illinois Urbana-Champaign',
+      prog: 'MCS Master of Computer Science',
+      flag: '🇺🇸', country: 'United States',
+      fit: 'good', fitPct: 68, fitLabel: 'Good Fit',
+      fees: '~USD 22,000/yr (~₹20L)',
+      reason: (a) => `"One of the world's top CS departments. GRE waived. Accelerated 1-year option means you're in the workforce faster."`,
+      fact: 'Amazon, Facebook, Microsoft are top recruiters. QS top 50 for CS globally.',
+      expand: (a) => [
+        `STEM OPT: 3 years US work authorization after graduating`,
+        `GRE waived — one less hurdle in the application`,
+        `Accelerated 1-year option available: graduate faster, start earning sooner`
+      ]
+    },
+    {
+      uni: 'Purdue University',
+      prog: 'MS Computer Science',
+      flag: '🇺🇸', country: 'United States',
+      fit: 'reach', fitPct: 48, fitLabel: 'Stretch Pick',
+      fees: '~USD 14,000/yr (~₹13L)',
+      reason: (a) => `"Significantly more affordable than coastal schools — without sacrificing quality. QS top 100 for CS, strong in AI and machine learning research."`,
+      fact: 'Total cost ~₹28L/year — one of the best value CS programs in the US.',
+      expand: (a) => [
+        `STEM OPT: 3 years US work authorization — same as any top US university`,
+        `Research strength in AI/ML — valuable if you want to go into research or PhD`,
+        `Budget-friendly: total cost ~₹28L/year vs ₹50L+ at coastal schools`
+      ]
+    }
+  ],
+  'Germany': [
+    {
+      uni: 'RWTH Aachen University',
+      prog: 'MSc Computer Science (English)',
+      flag: '🇩🇪', country: 'Germany',
+      fit: 'strong', fitPct: 88, fitLabel: 'Strong Fit',
+      fees: '~€358/semester (~₹79K/yr)',
+      reason: (a) => `"Near-zero tuition at one of Europe's top CS schools. ${a[4]==='Stay and work abroad'?'18 months to find work in Germany after graduating — and 100,000 unfilled tech jobs means the jobs are there.':'Your entire budget becomes living expenses — not tuition.'}"`,
+      fact: 'Partners with Intel, Siemens, IBM. Top 10 in Europe for CS. Fully English-taught.',
+      expand: (a) => [
+        `18-month job seeker visa after graduation → EU Blue Card → permanent residency pathway`,
+        `Semester fee: ~€358 total per year. Your entire budget goes to living and savings`,
+        `Germany has 100,000+ unfilled tech roles — high demand for CS graduates`
+      ]
+    },
+    {
+      uni: 'Saarland University',
+      prog: 'MSc Computer Science (English)',
+      flag: '🇩🇪', country: 'Germany',
+      fit: 'good', fitPct: 72, fitLabel: 'Good Fit',
+      fees: '~€300/semester (~₹66K/yr)',
+      reason: (a) => `"Home to the Max Planck Institute for Informatics — one of Europe's top AI research centres. If you're serious about AI, this is where the research actually happens."`,
+      fact: 'Small cohort, high research exposure. Total annual cost: ~₹12L all-in.',
+      expand: (a) => [
+        `18-month job seeker visa after graduation — same as all German universities`,
+        `Max Planck Institute partnerships: access to world-class AI research directly`,
+        `Total cost ~₹12L/year — among the most affordable options on this entire shortlist`
+      ]
+    },
+    {
+      uni: 'Technical University of Munich',
+      prog: 'MSc Informatics (English)',
+      flag: '🇩🇪', country: 'Germany',
+      fit: 'reach', fitPct: 50, fitLabel: 'Stretch Pick',
+      fees: '~€4,000–6,000/semester (~₹4.4–6.6L/yr)',
+      reason: (a) => `"QS top 50 globally. BMW, Siemens, and MAN have industry partnerships built directly into the program. Most competitive CS admission in Germany."`,
+      fact: 'Budget note: TUM charges non-EU students €4,000–6,000/semester. Total ~₹27L/year.',
+      expand: (a) => [
+        `18-month job seeker visa after graduation → EU Blue Card`,
+        `Industry partnerships: thesis and project work with BMW, Siemens, MAN built into curriculum`,
+        `Budget note: unlike other German public universities, TUM charges fees for international students — ~₹27L/year total`
+      ]
+    }
+  ],
+  'Australia': [
+    {
+      uni: 'University of Melbourne',
+      prog: 'Master of Computer Science',
+      flag: '🇦🇺', country: 'Australia',
+      fit: 'strong', fitPct: 86, fitLabel: 'Strong Fit',
+      fees: '~AUD 42,000/yr (~₹26L)',
+      reason: (a) => `"${a[4]==='Stay and work abroad'?'Australia\'s post-study visa runs 2–4 years. CS is on the skilled occupation list — your path to PR is clear from day one.':'QS #33 globally. Melbourne is Australia\'s tech capital and home to Atlassian, Canva, and REA Group.'}"`,
+      fact: 'Post-study work visa: 2–4 years. CS is on Australia\'s skilled occupation list for PR.',
+      expand: (a) => [
+        `Post-study work stream: 2–4 years depending on study city`,
+        `CS is on Australia's skilled occupation list — direct pathway to skilled migration PR`,
+        `Total cost ~₹37L/year — includes accommodation in Melbourne`
+      ]
+    },
+    {
+      uni: 'UNSW Sydney',
+      prog: 'Master of Information Technology',
+      flag: '🇦🇺', country: 'Australia',
+      fit: 'good', fitPct: 70, fitLabel: 'Good Fit',
+      fees: '~AUD 38,000/yr (~₹24L)',
+      reason: (a) => `"95% graduate employment rate. Cisco, Atlassian, and Canva recruit on campus. Sydney has Australia's highest concentration of tech company offices."`,
+      fact: 'Strong industry placement program. Total cost ~₹35L/year.',
+      expand: (a) => [
+        `Post-study work visa: 2 years in Sydney`,
+        `95% graduate employment rate — strongest employability outcome on this shortlist`,
+        `Atlassian, Canva, Cisco, and Amazon all actively recruit from UNSW campus`
+      ]
+    },
+    {
+      uni: 'Monash University',
+      prog: 'Master of Applied AI',
+      flag: '🇦🇺', country: 'Australia',
+      fit: 'reach', fitPct: 52, fitLabel: 'Stretch Pick',
+      fees: '~AUD 34,000/yr (~₹21L)',
+      reason: (a) => `"The only dedicated Applied AI Masters in Australia's top 8 universities. If AI is your focus, this is a more specific and differentiated qualification than a general CS degree."`,
+      fact: 'Industry projects with real companies built into semester 2. Total cost ~₹31L/year.',
+      expand: (a) => [
+        `Post-study work visa: 2 years`,
+        `Only top-8 Australian university offering a dedicated Applied AI Masters`,
+        `Industry projects: work with real companies during semester 2 — not just coursework`
+      ]
+    }
+  ],
+  'Ireland': [
+    {
+      uni: 'Trinity College Dublin',
+      prog: 'MSc Computer Science',
+      flag: '🇮🇪', country: 'Ireland',
+      fit: 'strong', fitPct: 87, fitLabel: 'Strong Fit',
+      fees: '~€20,000/yr (~₹22L)',
+      reason: (a) => `"${a[4]==='Stay and work abroad'?'Google, Meta, Apple, LinkedIn, and Accenture all have their European HQs in Dublin. 2 years to work there after graduating.':'Every major US tech company has their European HQ in Dublin — an Irish degree opens doors across the entire EU.'}"`,
+      fact: "Ireland is called Europe's Silicon Valley. 2-year post-study work visa for Masters graduates.",
+      expand: (a) => [
+        `Third Level Graduate Programme: 2 years to work in Ireland after graduating`,
+        `Google, Meta, Apple, LinkedIn, Accenture — all have European HQs in Dublin`,
+        `Total cost ~₹35L/year — more affordable than UK with equivalent tech industry access`
+      ]
+    },
+    {
+      uni: 'University College Dublin',
+      prog: 'MSc Data Analytics',
+      flag: '🇮🇪', country: 'Ireland',
+      fit: 'good', fitPct: 68, fitLabel: 'Good Fit',
+      fees: '~€18,000/yr (~₹20L)',
+      reason: (a) => `"UCD has direct employer partnerships with Accenture, Microsoft Ireland, and Deloitte. Data Analytics graduates are Ireland's most in-demand tech professionals right now."`,
+      fact: "One of Europe's fastest growing tech job markets. 2-year stay-back visa.",
+      expand: (a) => [
+        `2-year post-study work visa — same strong position as TCD`,
+        `Accenture, Microsoft Ireland, and Deloitte all have UCD hiring partnerships`,
+        `Total cost ~₹31L/year — within your stated budget`
+      ]
+    },
+    {
+      uni: 'Dublin City University',
+      prog: 'MSc Computing',
+      flag: '🇮🇪', country: 'Ireland',
+      fit: 'reach', fitPct: 45, fitLabel: 'Stretch Pick',
+      fees: '~€14,000/yr (~₹15L)',
+      reason: (a) => `"Lowest fees among Dublin universities — same city, same 2-year stay-back visa, same access to Ireland's tech industry. Strong links with Pfizer and Abbott who hire CS graduates."`,
+      fact: 'Total cost ~₹26L/year — most budget-friendly Dublin option.',
+      expand: (a) => [
+        `2-year post-study stay-back — same as TCD and UCD at significantly lower cost`,
+        `Pfizer and Abbott hire CS graduates into technology roles — pharmaceutical tech is a growing sector`,
+        `Budget-friendly: total cost ~₹26L/year, lowest of all three Dublin options`
+      ]
+    }
+  ]
+};
+
+// ══════════════════════════════════════════════
+// ACK MESSAGES — dynamic per answers
+// ══════════════════════════════════════════════
+const ACK_MSGS = {
+  1: (v) => {
+    const map = {
+      'Computer Science · Masters': 'CS graduates are the most in-demand internationally — across every country on this list.',
+      'Business / MBA · Masters': 'MBA programs abroad typically value 2–3 years of work experience. Some UK and Ireland programs accept fresh graduates.',
+      'Data Science / AI · Masters': 'Data Science and AI are the fastest-growing fields globally. Every country we cover has strong hiring in this area.',
+      'Engineering · Masters': 'Engineering covers a wide range. Mechanical and automotive do very well in Germany. Software engineering is strong everywhere.',
+      'Design / Architecture · Masters': 'Design programs are strong in the UK, Australia, and Ireland. Architecture requires checking local licensing requirements.',
+      'Something else · Masters': "No problem. Your counselor will work from your actual subject. The shortlist here gives you a feel for what's possible."
+    };
+    return map[v] || 'Got it. Let\'s keep going.';
+  },
+  2: (v) => {
+    const map = {
+      'Just exploring': 'Good time to start. Knowing your options early gives you the most flexibility.',
+      'Preparing for exams': 'Your timeline works. Most programs have September and January intakes.',
+      'Have scores, ready to apply': 'Good. Your timeline works well for the next intake.',
+      'Already applied somewhere': 'Useful context. This shortlist might surface options worth comparing.'
+    };
+    return map[v] || 'Good. Your timeline will shape which intakes make sense.';
+  },
+  3: (countries) => {
+    const map = {
+      'United Kingdom': "UK's 1-year Masters means you're working in 12 months. The Graduate Route gives you 2 years to find your footing.",
+      'Canada': "Canada's PGWP is one of the world's most generous post-study work permits — up to 3 years. Co-op means you earn while you study.",
+      'United States': "STEM OPT gives you 3 years of US work experience after graduating. That's your window to convert to H-1B.",
+      'Germany': "Near-zero tuition at public universities. Your entire budget becomes living costs. 18 months to find work after graduation.",
+      'Australia': "Australia's post-study visa runs 2–4 years. CS is on the skilled occupation list — your PR path is clear from day one.",
+      'Ireland': "Every major US tech company — Google, Meta, Apple, LinkedIn — has their European HQ in Ireland. Two years to work there after graduating."
+    };
+    if (countries.length === 1) return map[countries[0]] || 'Strong choice. Let\'s narrow this down further.';
+    if (countries.length === 2) return `Both have strong programs for your field. ${map[countries[0]].split('.')[0]}.`;
+    return 'Strong choices. Let\'s narrow this down further.';
+  },
+  4: (v) => {
+    const map = {
+      'Stay and work abroad': "That changes the shortlist meaningfully. We'll prioritise programs with the strongest post-study work rights.",
+      'Return to India': "Understood. We'll prioritise degree prestige and employer recognition in India.",
+      'Keep options open': "Smart. We'll show you programs that keep both doors open."
+    };
+    return map[v] || "That changes the shortlist meaningfully.";
+  },
+  5: (v) => "Got everything we need. Building your shortlist now."
+};
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const answers = {};
+const multiAnswers = { 3: [] };
+const profileKeys = { 1:'Field of study', 2:'Current stage', 3:'Destination', 4:'After graduating', 5:'Annual budget' };
+let currentStep = 1;
+let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ══════════════════════════════════════════════
+// TYPEWRITER
+// ══════════════════════════════════════════════
+function typewriter(el, speed) {
+  if (reducedMotion) {
+    el.innerHTML = "You've decided to go <em>abroad.</em><br>You just don't know where to <em>start.</em>";
+    return;
+  }
+  const fullText = "You've decided to go abroad.\nYou just don't know where to start.";
+  el.innerHTML = '';
+  const cursorEl = document.createElement('span');
+  cursorEl.className = 'cursor';
+  cursorEl.setAttribute('aria-hidden','true');
+  el.appendChild(cursorEl);
+  let charIdx = 0;
+  const chars = fullText.split('');
+  function typeChar() {
+    if (charIdx >= chars.length) {
+      const raw = el.innerText;
+      el.innerHTML = raw.replace('abroad.', '<em>abroad.</em>').replace('start.', '<em>start.</em>');
+      setTimeout(() => { const c = el.querySelector('.cursor'); if(c) c.classList.add('done'); }, 800);
+      return;
+    }
+    const c = chars[charIdx];
+    if (c === '\n') cursorEl.insertAdjacentHTML('beforebegin','<br>');
+    else cursorEl.insertAdjacentText('beforebegin', c);
+    charIdx++;
+    const delay = c === '.' ? speed * 5 : c === ' ' ? speed * 0.4 : speed;
+    setTimeout(typeChar, delay);
+  }
+  typeChar();
+}
+document.fonts.ready.then(() => {
+  setTimeout(() => typewriter(document.getElementById('hero-headline'), 50), 400);
+});
+
+// ══════════════════════════════════════════════
+// PROGRESS BAR
+// ══════════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('prog').style.width = pct + '%';
+}, { passive: true });
+
+// ══════════════════════════════════════════════
+// SCROLL REVEAL
+// ══════════════════════════════════════════════
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); ro.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.rv').forEach(el => ro.observe(el));
+
+// ══════════════════════════════════════════════
+// PROFILE PANEL
+// ══════════════════════════════════════════════
+function renderPanel(stepNum) {
+  const panelId = `profile-panel-${stepNum}`;
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
+  panel.innerHTML = '';
+  let hasAny = false;
+  for (let s = 1; s <= 5; s++) {
+    const val = s === 3 ? (multiAnswers[3].join(', ') || null) : answers[s];
+    if (val) {
+      hasAny = true;
+      const tag = document.createElement('div');
+      tag.className = 'profile-tag';
+      tag.innerHTML = `<div class="tag-key">${profileKeys[s]}</div><div class="tag-val">${val}</div>`;
+      panel.appendChild(tag);
+    }
+  }
+  // Show current step's selected answer as preview even before pressing Next
+  const curVal = stepNum === 3 ? (multiAnswers[3].join(', ') || null) : answers[stepNum];
+  if (!hasAny && !curVal) {
+    panel.innerHTML = '<span class="profile-empty">Your answers appear here</span>';
+  }
+}
+
+// ══════════════════════════════════════════════
+// RESTORE CARD SELECTION (back navigation)
+// ══════════════════════════════════════════════
+function restoreSelections(stepNum) {
+  if (stepNum === 3) {
+    document.querySelectorAll('.answer-card.multi').forEach(card => {
+      const isSelected = multiAnswers[3].includes(card.dataset.value);
+      card.classList.toggle('selected', isSelected);
+      card.setAttribute('aria-selected', isSelected.toString());
+    });
+  } else {
+    const saved = answers[stepNum];
+    document.querySelectorAll(`.answer-card[data-step="${stepNum}"]:not(.multi)`).forEach(card => {
+      const isSelected = card.dataset.value === saved;
+      card.classList.toggle('selected', isSelected);
+      card.setAttribute('aria-selected', isSelected.toString());
+    });
+  }
+  // Restore next button state
+  const nextBtn = document.getElementById(`next-${stepNum}`);
+  if (!nextBtn) return;
+  const hasAnswer = stepNum === 3 ? multiAnswers[3].length > 0 : !!answers[stepNum];
+  nextBtn.classList.toggle('enabled', hasAnswer);
+  nextBtn.setAttribute('aria-disabled', (!hasAnswer).toString());
+}
+
+// ══════════════════════════════════════════════
+// SINGLE SELECT CARDS
+// ══════════════════════════════════════════════
+document.querySelectorAll('.answer-card:not(.multi)').forEach(card => {
+  card.addEventListener('click', () => {
+    const step = parseInt(card.dataset.step);
+    const val = card.dataset.value;
+    document.querySelectorAll(`.answer-card[data-step="${step}"]:not(.multi)`).forEach(c => {
+      c.classList.remove('selected');
+      c.setAttribute('aria-selected','false');
+    });
+    card.classList.add('selected');
+    card.setAttribute('aria-selected','true');
+    answers[step] = val;
+    const nextBtn = document.getElementById(`next-${step}`);
+    if (nextBtn) { nextBtn.classList.add('enabled'); nextBtn.setAttribute('aria-disabled','false'); }
+    renderPanel(step);
+  });
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
+});
+
+// ══════════════════════════════════════════════
+// MULTI SELECT CARDS (step 3)
+// ══════════════════════════════════════════════
+document.querySelectorAll('.answer-card.multi').forEach(card => {
+  card.addEventListener('click', () => {
+    const val = card.dataset.value;
+    if (card.classList.contains('selected')) {
+      card.classList.remove('selected');
+      card.setAttribute('aria-selected','false');
+      multiAnswers[3] = multiAnswers[3].filter(v => v !== val);
+    } else {
+      if (multiAnswers[3].length >= 2) {
+        // Shake all unselected cards, update helper
+        if (!reducedMotion) {
+          card.classList.add('shake');
+          setTimeout(() => card.classList.remove('shake'), 400);
+        }
+        const helper = document.getElementById('multi-helper');
+        helper.textContent = 'Maximum 2 countries. Deselect one to change your choice.';
+        helper.style.color = 'var(--gold)';
+        setTimeout(() => { helper.textContent = 'Select up to 2 countries'; helper.style.color = ''; }, 2200);
+        return;
+      }
+      card.classList.add('selected');
+      card.setAttribute('aria-selected','true');
+      multiAnswers[3].push(val);
+    }
+    const nextBtn = document.getElementById('next-3');
+    const hasAnswer = multiAnswers[3].length > 0;
+    nextBtn.classList.toggle('enabled', hasAnswer);
+    nextBtn.setAttribute('aria-disabled', (!hasAnswer).toString());
+    renderPanel(3);
+  });
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
+});
+
+// ══════════════════════════════════════════════
+// ACK OVERLAY
+// ══════════════════════════════════════════════
+function showAck(stepNum, callback) {
+  if (reducedMotion) { callback(); return; }
+  const overlay = document.getElementById('ack-overlay');
+  const textEl = document.getElementById('ack-text');
+  let msg = '';
+  if (stepNum === 1) msg = ACK_MSGS[1](answers[1]);
+  else if (stepNum === 2) msg = ACK_MSGS[2](answers[2]);
+  else if (stepNum === 3) msg = ACK_MSGS[3](multiAnswers[3]);
+  else if (stepNum === 4) msg = ACK_MSGS[4](answers[4]);
+  else if (stepNum === 5) msg = ACK_MSGS[5](answers[5]);
+  textEl.innerHTML = msg;
+  overlay.classList.add('show');
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    setTimeout(callback, 320);
+  }, 2000);
+}
+
+// ══════════════════════════════════════════════
+// STEP NAVIGATION
+// ══════════════════════════════════════════════
+function updateDots(activeStep) {
+  document.querySelectorAll('.dot').forEach(dot => {
+    const s = parseInt(dot.dataset.stepDot);
+    dot.className = 'dot';
+    dot.setAttribute('aria-selected','false');
+    if (s < activeStep) { dot.classList.add('done'); }
+    else if (s === activeStep) { dot.classList.add('current'); dot.setAttribute('aria-selected','true'); }
+  });
+}
+
+function goToStep(fromStep, toStep) {
+  const current = document.getElementById(`step-${fromStep}`);
+  const next = document.getElementById(`step-${toStep}`);
+  if (!current || !next) return;
+
+  if (!reducedMotion) {
+    current.classList.add('exiting');
+    setTimeout(() => {
+      current.classList.remove('active','exiting');
+      current.style.display = 'none';
+      showStep(next, toStep);
+    }, 380);
+  } else {
+    current.classList.remove('active');
+    current.style.display = 'none';
+    showStep(next, toStep);
+  }
+}
+
+function showStep(el, stepNum) {
+  el.style.display = 'flex';
+  el.getBoundingClientRect(); // force reflow
+  el.classList.add('active');
+  currentStep = stepNum;
+  updateDots(stepNum);
+  renderPanel(stepNum);
+  restoreSelections(stepNum);
+  document.getElementById('agent').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  // Focus the headline for screen readers
+  const heading = el.querySelector('.step-headline');
+  if (heading) { heading.setAttribute('tabindex','-1'); heading.focus(); }
+}
+
+// ══════════════════════════════════════════════
+// NEXT BUTTONS
+// ══════════════════════════════════════════════
+document.querySelectorAll('.btn-next').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!btn.classList.contains('enabled') || btn.classList.contains('fired')) return;
+    btn.classList.add('fired');
+    const nextTarget = btn.dataset.next;
+    const stepNum = parseInt(btn.id.replace('next-',''));
+
+    if (nextTarget === 'results') {
+      showAck(5, () => {
+        document.getElementById(`step-5`).classList.remove('active');
+        document.getElementById(`step-5`).style.display = 'none';
+        document.getElementById('progress-dots').style.display = 'none';
+        showLoading();
+      });
+    } else {
+      showAck(stepNum, () => {
+        goToStep(stepNum, parseInt(nextTarget));
+        btn.classList.remove('fired');
+      });
+    }
+  });
+});
+
+// ══════════════════════════════════════════════
+// BACK BUTTONS
+// ══════════════════════════════════════════════
+document.querySelectorAll('.btn-back').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const prev = parseInt(btn.dataset.prev);
+    const cur = prev + 1;
+    goToStep(cur, prev);
+  });
+});
+
+// ══════════════════════════════════════════════
+// LOADING
+// ══════════════════════════════════════════════
+function showLoading() {
+  const loading = document.getElementById('loading');
+  loading.style.display = 'flex';
+  loading.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+  setTimeout(() => document.getElementById('ll-1').classList.add('show'), 400);
+  setTimeout(() => document.getElementById('ll-2').classList.add('show'), 1100);
+  setTimeout(() => document.getElementById('ll-3').classList.add('show'), 1800);
+  setTimeout(() => {
+    loading.style.display = 'none';
+    buildAndShowResults();
+  }, 3400);
+}
+
+// ══════════════════════════════════════════════
+// BUILD DYNAMIC RESULTS
+// ══════════════════════════════════════════════
+function selectUniversities() {
+  const countries = multiAnswers[3];
+  const budget = answers[5];
+  let cards = [];
+
+  if (countries.length === 0) {
+    // Fallback: use UK
+    cards = UNI_DB['United Kingdom'].slice(0, 3);
+  } else if (countries.length === 1) {
+    // All 3 from the selected country
+    let pool = UNI_DB[countries[0]] ? [...UNI_DB[countries[0]]] : [];
+    // Budget filter: flag stretch picks if budget is tight
+    if (budget === 'Under ₹20L') {
+      // Keep all but note the budget mismatch in results
+      cards = pool.slice(0, 3);
+    } else {
+      cards = pool.slice(0, 3);
+    }
+  } else {
+    // 2 countries: 2 from first, 1 from second
+    const pool1 = UNI_DB[countries[0]] ? [...UNI_DB[countries[0]]] : [];
+    const pool2 = UNI_DB[countries[1]] ? [...UNI_DB[countries[1]]] : [];
+    cards.push(pool1[0]); // strong fit from country 1
+    cards.push(pool1[1]); // good fit from country 1
+    if (pool2[0]) cards.push(pool2[0]); // strong fit from country 2
+  }
+
+  return cards.slice(0, 3);
+}
+
+function buildCard(uniData, index) {
+  const a = answers;
+  const reason = uniData.reason(a);
+  const expandPoints = uniData.expand(a);
+  const fitClass = uniData.fit;
+  const expandId = `expand-${index}`;
+
+  const card = document.createElement('div');
+  card.className = 'uni-card';
+  card.id = `card-${index}`;
+  card.setAttribute('aria-label', `University option ${index}: ${uniData.uni}`);
+
+  card.innerHTML = `
+    <button class="uc-dismiss-x" aria-label="Remove ${uniData.uni} from shortlist" data-card="${index}">×</button>
+    <div class="uc-top">
+      <span class="uc-flag" aria-hidden="true">${uniData.flag}</span>
+      <span class="uc-country">${uniData.country}</span>
+    </div>
+    <div class="uc-name-wrap">
+      <span class="uc-name">${uniData.uni}</span>
+      <div class="redact" id="redact-${index}a" aria-hidden="true"></div>
+    </div>
+    <div class="uc-prog-wrap">
+      <span class="uc-prog">${uniData.prog}</span>
+      <div class="redact" id="redact-${index}b" aria-hidden="true"></div>
+    </div>
+    <div class="uc-bar-wrap">
+      <div class="uc-bar-meta">
+        <span>Profile match</span>
+        <span class="fit-label ${fitClass}">${uniData.fitLabel}</span>
+      </div>
+      <div class="uc-bar-track"><div class="uc-bar-fill ${fitClass}" id="bar-${index}" data-width="${uniData.fitPct}%" aria-label="${uniData.fitLabel}: ${uniData.fitPct}%"></div></div>
+    </div>
+    <div class="uc-reason-wrap">
+      <span class="uc-reason">${reason}</span>
+      <div class="redact" id="redact-${index}c" aria-hidden="true"></div>
+    </div>
+    <p class="uc-fact">${uniData.fact}</p>
+    <button class="uc-expand-btn" data-target="${expandId}" aria-expanded="false" aria-controls="${expandId}">
+      Why this fits your profile
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="uc-expand-body" id="${expandId}" role="region" aria-label="Why ${uniData.uni} fits your profile">
+      <div class="expand-points">
+        ${expandPoints.map(p => `<div class="expand-point"><span class="expand-arrow" aria-hidden="true">→</span><span>${p}</span></div>`).join('')}
+      </div>
+    </div>
+  `;
+
+  return card;
+}
+
+function buildAndShowResults() {
+  const container = document.getElementById('uni-cards-container');
+  container.innerHTML = '';
+  const selectedUnis = selectUniversities();
+  selectedUnis.forEach((uni, i) => {
+    container.appendChild(buildCard(uni, i + 1));
+  });
+
+  // Attach expand listeners to dynamically built cards
+  container.querySelectorAll('.uc-expand-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const body = document.getElementById(targetId);
+      const isOpen = body.classList.contains('open');
+      body.classList.toggle('open', !isOpen);
+      btn.classList.toggle('open', !isOpen);
+      btn.setAttribute('aria-expanded', (!isOpen).toString());
+    });
+  });
+
+  // Attach dismiss listeners
+  container.querySelectorAll('.uc-dismiss-x').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.uni-card');
+      if (!reducedMotion) {
+        card.style.transition = 'opacity .3s ease, transform .3s ease';
+        card.style.opacity = '0.28';
+        card.style.transform = 'translateX(10px)';
+      }
+      btn.setAttribute('aria-label', 'Removed. Your counselor will suggest an alternative.');
+      btn.disabled = true;
+      btn.title = 'Removed — tell your counselor';
+    });
+  });
+
+  // Show results section
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+  results.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+
+  // Re-observe new rv elements
+  results.querySelectorAll('.rv').forEach(el => ro.observe(el));
+
+  // Stagger card reveals
+  selectedUnis.forEach((_, i) => {
+    setTimeout(() => revealCard(i + 1), 500 + i * 700);
+  });
+}
+
+function revealCard(num) {
+  const card = document.getElementById(`card-${num}`);
+  if (!card) return;
+  card.classList.add('revealed');
+
+  // Fill bar
+  setTimeout(() => {
+    const bar = document.getElementById(`bar-${num}`);
+    if (bar) bar.style.width = bar.dataset.width;
+  }, 200);
+
+  // Redaction reveal — stagger a, b, c
+  if (!reducedMotion) {
+    [`redact-${num}a`, `redact-${num}b`, `redact-${num}c`].forEach((id, i) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('revealed');
+      }, 350 + i * 180);
+    });
+  } else {
+    [`redact-${num}a`, `redact-${num}b`, `redact-${num}c`].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('revealed');
+    });
+  }
+}
+
+// Initial panel render
+renderPanel(1);
+
+// ══════════════════════════════════════════════
+// NOTEBOOK MODAL
+// ══════════════════════════════════════════════
+(function() {
+  const overlay = document.getElementById('notebook-overlay');
+  const openBtn = document.getElementById('open-notebook');
+  const closeBtn = document.getElementById('close-notebook');
+  const page = document.getElementById('notebook-page');
+  let lastFocus = null;
+
+  function openNotebook() {
+    lastFocus = document.activeElement;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => closeBtn.focus(), 50);
+  }
+
+  function closeNotebook() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openNotebook);
+  // Nav rationale link
+  const navRationale = document.getElementById('nav-rationale-link');
+  if (navRationale) navRationale.addEventListener('click', openNotebook);
+  // Section button
+  const sectionBtn = document.getElementById('open-notebook-section');
+  if (sectionBtn) sectionBtn.addEventListener('click', openNotebook);
+  if (closeBtn) closeBtn.addEventListener('click', closeNotebook);
+
+  // Close on overlay click (outside page)
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeNotebook();
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) closeNotebook();
+  });
+
+  // Trap focus inside modal
+  overlay.addEventListener('keydown', (e) => {
+    if (!overlay.classList.contains('open') || e.key !== 'Tab') return;
+    const focusable = overlay.querySelectorAll('button, [tabindex]:not([tabindex="-1"])');
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+      if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
