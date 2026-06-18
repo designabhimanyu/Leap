@@ -270,9 +270,6 @@ footer{padding:40px var(--pad);border-top:1px solid var(--border);background:var
 .btn-rationale svg{transition:transform .18s}
 .btn-rationale:hover svg{transform:translateX(3px)}
 
-/* ── RATIONALE TRIGGER (old small one — hidden now) ── */
-.rationale-trigger-wrap{display:none}
-
 /* ── NOTEBOOK MODAL ── */
 #notebook-overlay{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(4,6,8,0.92);opacity:0;pointer-events:none;transition:opacity .4s ease;padding:24px}
 #notebook-overlay.open{opacity:1;pointer-events:auto}
@@ -606,15 +603,6 @@ footer{padding:40px var(--pad);border-top:1px solid var(--border);background:var
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
       <p class="result-cta-note">No pressure. They'll answer your questions, not sell you a package.</p>
-      <!-- Rationale trigger -->
-      <div class="rationale-trigger-wrap rv">
-        <div class="rationale-divider"></div>
-        <button class="rationale-trigger" id="open-notebook" aria-haspopup="dialog" aria-label="Read the thinking behind this experience">
-          Read the thinking behind this
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="rationale-divider"></div>
-      </div>
     </div>
   </div>
 </section>
@@ -1437,9 +1425,7 @@ renderPanel(1);
 // ══════════════════════════════════════════════
 (function() {
   const overlay = document.getElementById('notebook-overlay');
-  const openBtn = document.getElementById('open-notebook');
   const closeBtn = document.getElementById('close-notebook');
-  const page = document.getElementById('notebook-page');
   let lastFocus = null;
 
   function openNotebook() {
@@ -1455,7 +1441,6 @@ renderPanel(1);
     if (lastFocus) lastFocus.focus();
   }
 
-  if (openBtn) openBtn.addEventListener('click', openNotebook);
   // Nav rationale link
   const navRationale = document.getElementById('nav-rationale-link');
   if (navRationale) navRationale.addEventListener('click', openNotebook);
